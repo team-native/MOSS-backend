@@ -34,7 +34,7 @@ public class ProfileService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "계정을 찾을 수 없습니다."));
         long reviewCount = placeReviewRepository.countByAuthor_IdAndDeletedAtIsNullAndModeratedAtIsNull(user.getId());
         long reportCount = userReportRepository.countByReporter_Id(user.getId());
-        return new ProfileResponse(user.getName(), user.getEmail(), user.getNumber(), user.getGrade(),
+        return new ProfileResponse(user.getName(), user.getEmail(), user.getNumber(), user.getRole(), user.getGrade(),
                 reviewCount, reportCount, user.getSchoolName(), user.getSchoolLatitude(), user.getSchoolLongitude());
     }
 

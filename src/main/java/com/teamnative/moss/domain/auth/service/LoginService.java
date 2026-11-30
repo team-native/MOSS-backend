@@ -112,7 +112,7 @@ public class LoginService {
             authSessionRepository.save(session);
         }
         return new LoginResponse(
-                user.getId(), user.getName(), user.getEmail(),
+                user.getId(), user.getName(), user.getEmail(), user.getRole(),
                 accessToken, refreshToken, "Bearer");
     }
 
