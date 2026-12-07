@@ -3,9 +3,9 @@ package com.teamnative.moss.domain.review.entity;
 import com.teamnative.moss.domain.auth.entity.UserAccount;
 import com.teamnative.moss.domain.search.dto.PlaceSearchFilter;
 import com.teamnative.moss.domain.search.entity.Place;
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -59,6 +59,12 @@ public class PlaceReview {
     @Column(name = "photo_url", nullable = false, length = 2048)
     private List<String> photoUrls = new ArrayList<>();
 
+    @ElementCollection(targetClass = ReviewFacilityTag.class)
+    @CollectionTable(name = "place_review_facility_tags", joinColumns = @JoinColumn(name = "review_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "facility_tag", nullable = false, length = 30)
+    private List<ReviewFacilityTag> facilities = new ArrayList<>();
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -95,13 +101,14 @@ public class PlaceReview {
 
     public PlaceReview(UserAccount author, Place place, BigDecimal rating,
                        PlaceSearchFilter.NoiseLevel noiseLevel, String content,
-                       List<String> photoUrls, LocalDateTime now) {
+                       List<String> photoUrls, List<ReviewFacilityTag> facilities, LocalDateTime now) {
         this.author = author;
         this.place = place;
         this.rating = rating;
         this.noiseLevel = noiseLevel;
         this.content = content;
         this.photoUrls = new ArrayList<>(photoUrls);
+        this.facilities = new ArrayList<>(facilities);
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -126,12 +133,14 @@ public class PlaceReview {
     }
 
     public void update(BigDecimal rating, PlaceSearchFilter.NoiseLevel noiseLevel,
-                       String content, List<String> photoUrls, LocalDateTime now) {
+                       String content, List<String> photoUrls, List<ReviewFacilityTag> facilities, LocalDateTime now) {
         this.rating = rating;
         this.noiseLevel = noiseLevel;
         this.content = content;
         this.photoUrls.clear();
         this.photoUrls.addAll(photoUrls);
+        this.facilities.clear();
+        this.facilities.addAll(facilities);
         this.updatedAt = now;
         this.lastEditedAt = now;
     }
@@ -175,6 +184,7 @@ public class PlaceReview {
     public PlaceSearchFilter.NoiseLevel getNoiseLevel() { return noiseLevel; }
     public String getContent() { return content; }
     public List<String> getPhotoUrls() { return List.copyOf(photoUrls); }
+    public List<ReviewFacilityTag> getFacilities() { return List.copyOf(facilities); }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public LocalDateTime getLastEditedAt() { return lastEditedAt; }
