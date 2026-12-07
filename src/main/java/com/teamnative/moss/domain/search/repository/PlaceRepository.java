@@ -33,6 +33,8 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
     @Query("select place from Place place where place.id = :id")
     Optional<Place> findByIdForOwnershipUpdate(@Param("id") Long id);
 
+    List<Place> findByOwner_IdOrderByIdAsc(Long ownerId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select place from Place place where place.id = :id")
     Optional<Place> findByIdForEventUpdate(@Param("id") Long id);
