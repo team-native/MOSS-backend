@@ -5,11 +5,13 @@ import com.teamnative.moss.domain.auth.entity.Role;
 import com.teamnative.moss.domain.auth.entity.UserAccount;
 import com.teamnative.moss.domain.auth.repository.BusinessVerificationRepository;
 import com.teamnative.moss.domain.auth.repository.UserRepository;
+import com.teamnative.moss.domain.place.dto.MyBusinessPlacesResponse;
 import com.teamnative.moss.domain.search.entity.Place;
 import com.teamnative.moss.domain.search.repository.PlaceRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
 
 @Service
 public class BusinessPlaceAccessService {
@@ -33,6 +35,17 @@ public class BusinessPlaceAccessService {
         return place;
     }
 
+    public MyBusinessPlacesResponse getMyPlaces(String email) {
+        UserAccount business = findBusinessAccount(email);
+        boolean approved = verificationRepository.findByUser_Id(business.getId())
+                .map(verification -> verification.getStatus() == BusinessVerificationStatus.APPROVED)
+                .orElse(false);
+        if (!approved) {
+            return new MyBusinessPlacesResponse(List.of());
+        }
+        return MyBusinessPlacesResponse.from(placeRepository.findByOwner_IdOrderByIdAsc(business.getId()));
+    }
+
     public Place requireOwnedPlace(String email, Place place) {
         UserAccount business = requireApprovedBusiness(email);
         requireOwner(business, place);
@@ -40,16 +53,21 @@ public class BusinessPlaceAccessService {
     }
 
     public UserAccount requireApprovedBusiness(String email) {
-        UserAccount user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."));
-        if (user.getRole() != Role.BUSINESS) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "업주 계정만 이용할 수 있습니다.");
-        }
+        UserAccount user = findBusinessAccount(email);
         boolean approved = verificationRepository.findByUser_Id(user.getId())
                 .map(verification -> verification.getStatus() == BusinessVerificationStatus.APPROVED)
                 .orElse(false);
         if (!approved) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "사업자 인증 승인 후 이용할 수 있습니다.");
+        }
+        return user;
+    }
+
+    private UserAccount findBusinessAccount(String email) {
+        UserAccount user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."));
+        if (user.getRole() != Role.BUSINESS) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "업주 계정만 이용할 수 있습니다.");
         }
         return user;
     }
