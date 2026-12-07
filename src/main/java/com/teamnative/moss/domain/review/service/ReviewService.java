@@ -62,7 +62,7 @@ public class ReviewService {
                 counts.getOrDefault(PlaceSearchFilter.NoiseLevel.TALK, 0L));
         List<PlaceReviewListResponse.Review> reviews = result.getContent().stream()
                 .map(review -> new PlaceReviewListResponse.Review(review.getId().toString(), review.getRating(),
-                        review.getNoiseLevel().name(), review.getContent(), review.getPhotoUrls(), review.getCreatedAt(),
+                        review.getNoiseLevel().name(), review.getContent(), review.getPhotoUrls(), review.getFacilities(), review.getCreatedAt(),
                         review.getBusinessReply() == null ? null : new PlaceReviewListResponse.BusinessReply(
                                 review.getBusinessReply(),
                                 review.getBusinessReplyCreatedAt(), review.getBusinessReplyUpdatedAt())))
@@ -96,7 +96,7 @@ public class ReviewService {
         }
 
         PlaceReview review = new PlaceReview(user, place, rating, request.noiseLevel(),
-                normalizeContent(request.content()), normalizePhotos(request.photoUrls()), now);
+                normalizeContent(request.content()), normalizePhotos(request.photoUrls()), normalizeFacilities(request.facilities()), now);
         return ReviewResponse.from(reviewRepository.save(review));
     }
 
@@ -119,7 +119,7 @@ public class ReviewService {
         }
         BigDecimal rating = validateAndNormalize(request);
         review.update(rating, request.noiseLevel(), normalizeContent(request.content()),
-                normalizePhotos(request.photoUrls()), now);
+                normalizePhotos(request.photoUrls()), normalizeFacilities(request.facilities()), now);
         return ReviewResponse.from(review);
     }
 
@@ -207,5 +207,15 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "사진은 주소가 비어 있지 않은 항목으로 최대 3장까지 첨부할 수 있습니다.");
         }
         return photoUrls.stream().map(String::trim).toList();
+    }
+
+    private List<com.teamnative.moss.domain.review.entity.ReviewFacilityTag> normalizeFacilities(
+            List<com.teamnative.moss.domain.review.entity.ReviewFacilityTag> facilities) {
+        if (facilities == null || facilities.isEmpty()) return List.of();
+        if (facilities.size() > 5 || facilities.stream().anyMatch(java.util.Objects::isNull)
+                || facilities.stream().distinct().count() != facilities.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "설비 태그는 중복 없이 최대 5개까지 선택할 수 있습니다.");
+        }
+        return List.copyOf(facilities);
     }
 }

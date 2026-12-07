@@ -1,6 +1,7 @@
 package com.teamnative.moss.domain.review.dto;
 
 import com.teamnative.moss.domain.search.dto.PlaceSearchFilter;
+import com.teamnative.moss.domain.review.entity.ReviewFacilityTag;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -25,9 +26,12 @@ public record ReviewRequest(
         String content,
 
         @Size(max = 3, message = "사진은 최대 3장까지 첨부할 수 있습니다.")
-        List<@NotBlank(message = "사진 주소는 비워둘 수 없습니다.") @Size(max = 2048, message = "사진 주소가 너무 깁니다.") String> photoUrls
+        List<@NotBlank(message = "사진 주소는 비워둘 수 없습니다.") @Size(max = 2048, message = "사진 주소가 너무 깁니다.") String> photoUrls,
+        @Size(max = 5, message = "설비 태그는 최대 5개까지 선택할 수 있습니다.")
+        List<@NotNull(message = "설비 태그는 비워둘 수 없습니다.") ReviewFacilityTag> facilities
 ) {
     public ReviewRequest {
         photoUrls = photoUrls == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(photoUrls));
+        facilities = facilities == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(facilities));
     }
 }

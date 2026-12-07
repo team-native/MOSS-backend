@@ -3,6 +3,7 @@ package com.teamnative.moss.domain.review.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.teamnative.moss.domain.review.entity.ReviewFacilityTag;
 
 public record PlaceReviewListResponse(
         String placeId,
@@ -26,11 +27,13 @@ public record PlaceReviewListResponse(
             String noiseLevel,
             String content,
             List<String> photoUrls,
+            List<ReviewFacilityTag> facilities,
             LocalDateTime createdAt,
             BusinessReply businessReply
     ) {
         public Review {
             photoUrls = List.copyOf(photoUrls);
+            facilities = List.copyOf(facilities);
         }
     }
 
