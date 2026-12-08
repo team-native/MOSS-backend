@@ -4,6 +4,7 @@ import com.teamnative.moss.domain.auth.entity.UserAccount;
 import com.teamnative.moss.domain.auth.repository.AuthSessionRepository;
 import com.teamnative.moss.domain.auth.repository.BusinessVerificationRepository;
 import com.teamnative.moss.domain.auth.repository.EmailVerificationRepository;
+import com.teamnative.moss.domain.auth.repository.ProfilePhotoRepository;
 import com.teamnative.moss.domain.favorite.repository.FavoriteRepository;
 import com.teamnative.moss.domain.notification.repository.NotificationRepository;
 import com.teamnative.moss.domain.place.repository.PlaceInformationRevisionRepository;
@@ -29,6 +30,7 @@ public class AccountDataCleanupService {
     private final PlaceRepository placeRepository;
     private final AuthSessionRepository authSessionRepository;
     private final EmailVerificationRepository emailVerificationRepository;
+    private final ProfilePhotoRepository profilePhotoRepository;
 
     public AccountDataCleanupService(UserReportRepository reportRepository,
                                      PlaceReviewRepository reviewRepository,
@@ -38,7 +40,8 @@ public class AccountDataCleanupService {
                                      PlaceInformationRevisionRepository revisionRepository,
                                      PlaceRepository placeRepository,
                                      AuthSessionRepository authSessionRepository,
-                                     EmailVerificationRepository emailVerificationRepository) {
+                                     EmailVerificationRepository emailVerificationRepository,
+                                     ProfilePhotoRepository profilePhotoRepository) {
         this.reportRepository = reportRepository;
         this.reviewRepository = reviewRepository;
         this.favoriteRepository = favoriteRepository;
@@ -48,6 +51,7 @@ public class AccountDataCleanupService {
         this.placeRepository = placeRepository;
         this.authSessionRepository = authSessionRepository;
         this.emailVerificationRepository = emailVerificationRepository;
+        this.profilePhotoRepository = profilePhotoRepository;
     }
 
     @Transactional
@@ -76,6 +80,7 @@ public class AccountDataCleanupService {
         businessVerificationRepository.deleteByUserId(userId);
         revisionRepository.deleteAllByChangedById(userId);
         authSessionRepository.deleteAllForUser(userId);
+        profilePhotoRepository.deleteByUser_Id(userId);
         emailVerificationRepository.deleteById(user.getEmail());
     }
 }

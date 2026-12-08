@@ -83,6 +83,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/review/places/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/review/photos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/auth/profile/photos/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/places/**").permitAll()
                         .requestMatchers("/auth/logout", "/auth/delete-account", "/auth/profile/**", "/review/**", "/favorites/**").authenticated()
                         .requestMatchers("/auth/**").permitAll()

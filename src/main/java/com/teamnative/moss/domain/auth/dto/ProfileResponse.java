@@ -13,6 +13,7 @@ public record ProfileResponse(
         long reportCount,
         String schoolName,
         Double schoolLatitude,
-        Double schoolLongitude
+        Double schoolLongitude,
+        String profileImageUrl
 ) {
 }
