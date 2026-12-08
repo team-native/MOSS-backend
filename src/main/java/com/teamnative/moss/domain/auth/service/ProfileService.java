@@ -18,14 +18,17 @@ public class ProfileService {
     private final PlaceReviewRepository placeReviewRepository;
     private final UserReportRepository userReportRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProfilePhotoService profilePhotoService;
 
     public ProfileService(UserRepository userRepository, PlaceReviewRepository placeReviewRepository,
                           UserReportRepository userReportRepository,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder,
+                          ProfilePhotoService profilePhotoService) {
         this.userRepository = userRepository;
         this.placeReviewRepository = placeReviewRepository;
         this.userReportRepository = userReportRepository;
         this.passwordEncoder = passwordEncoder;
+        this.profilePhotoService = profilePhotoService;
     }
 
     @Transactional(readOnly = true)
@@ -35,7 +38,8 @@ public class ProfileService {
         long reviewCount = placeReviewRepository.countByAuthor_IdAndDeletedAtIsNullAndModeratedAtIsNull(user.getId());
         long reportCount = userReportRepository.countByReporter_Id(user.getId());
         return new ProfileResponse(user.getName(), user.getEmail(), user.getNumber(), user.getRole(), user.getGrade(),
-                reviewCount, reportCount, user.getSchoolName(), user.getSchoolLatitude(), user.getSchoolLongitude());
+                reviewCount, reportCount, user.getSchoolName(), user.getSchoolLatitude(), user.getSchoolLongitude(),
+                profilePhotoService.getPhotoUrl(user.getId()));
     }
 
     @Transactional

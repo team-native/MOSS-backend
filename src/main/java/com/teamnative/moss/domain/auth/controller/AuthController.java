@@ -30,6 +30,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -39,6 +41,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.multipart.MultipartFile;
+import com.teamnative.moss.domain.auth.service.ProfilePhotoService;
+import com.teamnative.moss.domain.auth.service.ProfilePhotoService.PhotoData;
 
 @RestController
 @RequestMapping("/auth")
@@ -52,6 +60,7 @@ public class AuthController {
     private final LogoutService logoutService;
     private final AccountDeleteService accountDeleteService;
     private final ProfileService profileService;
+    private final ProfilePhotoService profilePhotoService;
 
     public AuthController(
             StudentSignupService studentSignupService,
@@ -61,7 +70,8 @@ public class AuthController {
             EmailVerificationService emailVerificationService,
             LogoutService logoutService,
             AccountDeleteService accountDeleteService,
-            ProfileService profileService
+            ProfileService profileService,
+            ProfilePhotoService profilePhotoService
     ) {
         this.studentSignupService = studentSignupService;
         this.businessSignupService = businessSignupService;
@@ -71,6 +81,7 @@ public class AuthController {
         this.logoutService = logoutService;
         this.accountDeleteService = accountDeleteService;
         this.profileService = profileService;
+        this.profilePhotoService = profilePhotoService;
     }
 
     @PostMapping("/signup/business")
@@ -121,6 +132,21 @@ public class AuthController {
     public ApiResponse<ProfileResponse> profile(
             @org.springframework.security.core.annotation.AuthenticationPrincipal String email) {
         return ApiResponse.success("프로필을 조회했습니다.", profileService.getProfile(email));
+    }
+
+    @PutMapping(value = "/profile/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "프로필 사진 등록·변경", description = "인증된 회원의 프로필 사진을 JPG, PNG 또는 HEIC 파일로 저장합니다.")
+    public ApiResponse<String> uploadProfilePhoto(@AuthenticationPrincipal String email,
+                                                  @RequestParam("photo") MultipartFile photo) {
+        return ApiResponse.success("프로필 사진을 저장했습니다.", profilePhotoService.upload(email, photo));
+    }
+
+    @GetMapping(value = "/profile/photos/{userId}")
+    @Operation(summary = "프로필 사진 조회", description = "회원의 공개 프로필 사진 파일을 반환합니다.")
+    public ResponseEntity<byte[]> getProfilePhoto(@PathVariable Long userId) {
+        PhotoData photo = profilePhotoService.getPhoto(userId);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.contentType()))
+                .cacheControl(CacheControl.noCache()).header("X-Content-Type-Options", "nosniff").body(photo.data());
     }
 
     @PatchMapping("/profile")
