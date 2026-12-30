@@ -10,6 +10,11 @@ public record UpdateProfileRequest(
         @Size(min = 1, max = 100, message = "이름은 1자 이상 100자 이하여야 합니다.")
         String name,
 
+        @Size(min = 1, max = 50, message = "닉네임은 1자 이상 50자 이하여야 합니다.")
+        String nickname,
+
+        Boolean marketingNotificationsEnabled,
+
         @Email(message = "이메일 형식이 올바르지 않습니다.")
         String email,
 
@@ -23,7 +28,8 @@ public record UpdateProfileRequest(
 ) {
     @AssertTrue(message = "변경할 회원 정보를 하나 이상 입력해주세요.")
     public boolean hasChanges() {
-        return name != null || email != null || number != null || grade != null || password != null;
+        return name != null || nickname != null || marketingNotificationsEnabled != null
+                || email != null || number != null || grade != null || password != null;
     }
 
     @AssertTrue(message = "변경할 값은 비워둘 수 없습니다.")
@@ -31,6 +37,7 @@ public record UpdateProfileRequest(
         return (name == null || !name.isBlank())
                 && (email == null || !email.isBlank())
                 && (number == null || !number.isBlank())
+                && (nickname == null || !nickname.isBlank())
                 && (password == null || !password.isBlank());
     }
 }

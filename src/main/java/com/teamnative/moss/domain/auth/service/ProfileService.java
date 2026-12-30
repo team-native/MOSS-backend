@@ -37,7 +37,8 @@ public class ProfileService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "계정을 찾을 수 없습니다."));
         long reviewCount = placeReviewRepository.countByAuthor_IdAndDeletedAtIsNullAndModeratedAtIsNull(user.getId());
         long reportCount = userReportRepository.countByReporter_Id(user.getId());
-        return new ProfileResponse(user.getName(), user.getEmail(), user.getNumber(), user.getRole(), user.getGrade(),
+        return new ProfileResponse(user.getName(), user.getNickname(), user.isMarketingNotificationsEnabled(),
+                user.getEmail(), user.getNumber(), user.getRole(), user.getGrade(),
                 reviewCount, reportCount, user.getSchoolName(), user.getSchoolLatitude(), user.getSchoolLongitude(),
                 profilePhotoService.getPhotoUrl(user.getId()));
     }
@@ -89,7 +90,10 @@ public class ProfileService {
         }
 
         user.updateProfile(request.name() == null ? null : request.name().trim(), null, request.number(), request.grade());
+        user.updatePreferences(request.nickname() == null ? null : request.nickname().trim(),
+                request.marketingNotificationsEnabled());
         if (request.password() != null) user.changePassword(passwordEncoder.encode(request.password()));
-        return new ProfileUpdateResponse(user.getName(), user.getEmail(), user.getNumber(), user.getGrade());
+        return new ProfileUpdateResponse(user.getName(), user.getNickname(), user.isMarketingNotificationsEnabled(),
+                user.getEmail(), user.getNumber(), user.getGrade());
     }
 }

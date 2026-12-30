@@ -65,6 +65,13 @@ public class ProfilePhotoService {
         return photoRepository.existsByUser_Id(userId) ? PROFILE_PHOTO_URL + userId : null;
     }
 
+    @Transactional
+    public void delete(String email) {
+        var user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "계정을 찾을 수 없습니다."));
+        photoRepository.deleteByUser_Id(user.getId());
+    }
+
     private String detectType(String filename, byte[] data) {
         if ((filename.endsWith(".jpg") || filename.endsWith(".jpeg")) && data.length >= 3
                 && (data[0] & 255) == 255 && (data[1] & 255) == 216 && (data[2] & 255) == 255) return "image/jpeg";

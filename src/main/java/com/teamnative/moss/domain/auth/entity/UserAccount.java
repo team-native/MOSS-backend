@@ -31,6 +31,12 @@ public class UserAccount {
     @Column(nullable = false, length = 100)
     private String name;
 
+    @Column(length = 50)
+    private String nickname;
+
+    @Column(name = "marketing_notifications_enabled", nullable = false, columnDefinition = "boolean default false")
+    private boolean marketingNotificationsEnabled;
+
     @Column(name = "phone_number", nullable = false, length = 16)
     private String number;
 
@@ -82,6 +88,8 @@ public class UserAccount {
         this.role = role;
         this.email = email;
         this.name = name;
+        this.nickname = name;
+        this.marketingNotificationsEnabled = false;
         this.number = number;
         this.passwordHash = passwordHash;
         this.grade = grade;
@@ -96,6 +104,10 @@ public class UserAccount {
     public String getName() {
         return name;
     }
+
+    public String getNickname() { return nickname; }
+
+    public boolean isMarketingNotificationsEnabled() { return marketingNotificationsEnabled; }
 
     public String getEmail() {
         return email;
@@ -136,6 +148,11 @@ public class UserAccount {
         if (email != null) this.email = email;
         if (number != null) this.number = number;
         if (grade != null) this.grade = grade;
+    }
+
+    public void updatePreferences(String nickname, Boolean marketingNotificationsEnabled) {
+        if (nickname != null) this.nickname = nickname;
+        if (marketingNotificationsEnabled != null) this.marketingNotificationsEnabled = marketingNotificationsEnabled;
     }
 
     public LocalDateTime getCreatedAt() {

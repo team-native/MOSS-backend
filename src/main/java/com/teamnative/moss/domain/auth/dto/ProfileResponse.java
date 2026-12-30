@@ -5,6 +5,8 @@ import com.teamnative.moss.domain.auth.entity.Role;
 
 public record ProfileResponse(
         String name,
+        String nickname,
+        boolean marketingNotificationsEnabled,
         String email,
         String number,
         Role role,
