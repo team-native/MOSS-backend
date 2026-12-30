@@ -141,6 +141,13 @@ public class AuthController {
         return ApiResponse.success("프로필 사진을 저장했습니다.", profilePhotoService.upload(email, photo));
     }
 
+    @DeleteMapping("/profile/photo")
+    @Operation(summary = "프로필 사진 삭제", description = "인증된 회원의 프로필 사진을 삭제합니다.")
+    public ApiResponse<Void> deleteProfilePhoto(@AuthenticationPrincipal String email) {
+        profilePhotoService.delete(email);
+        return ApiResponse.success("프로필 사진을 삭제했습니다.", null);
+    }
+
     @GetMapping(value = "/profile/photos/{userId}")
     @Operation(summary = "프로필 사진 조회", description = "회원의 공개 프로필 사진 파일을 반환합니다.")
     public ResponseEntity<byte[]> getProfilePhoto(@PathVariable Long userId) {
