@@ -20,6 +20,8 @@ public record BusinessReviewListResponse(
     public record Review(
             String id,
             String placeName,
+            String authorNickname,
+            String authorProfileImageUrl,
             BigDecimal rating,
             String noiseLevel,
             String content,
@@ -33,12 +35,13 @@ public record BusinessReviewListResponse(
             facilities = List.copyOf(facilities);
         }
 
-        public static Review from(PlaceReview review) {
+        public static Review from(PlaceReview review, String authorProfileImageUrl) {
             Reply reply = review.getBusinessReply() == null ? null : new Reply(
                     review.getBusinessReply(),
                     review.getBusinessReplyCreatedAt(), review.getBusinessReplyUpdatedAt(),
                     review.getBusinessReplyCreatedAt().plusDays(3));
-            return new Review(review.getId().toString(), review.getPlace().getName(), review.getRating(),
+            return new Review(review.getId().toString(), review.getPlace().getName(),
+                    review.getAuthor().getNickname(), authorProfileImageUrl, review.getRating(),
                     review.getNoiseLevel().name(), review.getContent(), review.getPhotoUrls(), review.getFacilities(),
                     review.getCreatedAt(), reply);
         }
