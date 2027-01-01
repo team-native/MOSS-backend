@@ -9,5 +9,6 @@ public record PlaceSearchResponse(String query, List<Place> places) {
 
     public record Place(String id, String name, String address, double latitude, double longitude,
                         int hourlyPrice, String noiseLevel, String ageRestriction,
-                        boolean callAllowed, boolean laptopAllowed, Integer distanceMeters) {}
+                        boolean callAllowed, boolean laptopAllowed, Integer distanceMeters,
+                        String representativePhotoUrl, long favoriteCount) {}
 }

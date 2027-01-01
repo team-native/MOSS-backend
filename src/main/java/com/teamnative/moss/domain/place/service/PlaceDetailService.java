@@ -30,15 +30,17 @@ public class PlaceDetailService {
     private final FavoriteRepository favoriteRepository;
     private final UserRepository userRepository;
     private final PlaceEventRepository eventRepository;
+    private final PlaceCardMetadataService placeCardMetadataService;
 
     public PlaceDetailService(PlaceRepository placeRepository, PlaceReviewRepository reviewRepository,
                               FavoriteRepository favoriteRepository, UserRepository userRepository,
-                              PlaceEventRepository eventRepository) {
+                              PlaceEventRepository eventRepository, PlaceCardMetadataService placeCardMetadataService) {
         this.placeRepository = placeRepository;
         this.reviewRepository = reviewRepository;
         this.favoriteRepository = favoriteRepository;
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
+        this.placeCardMetadataService = placeCardMetadataService;
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +82,8 @@ public class PlaceDetailService {
                 place.providesBeverages(), place.hasStudyRoom(), place.isOutsideFoodAllowed(),
                 callAvailability(place), place.isLaptopAllowed(), averageRating,
                 reviewCount, getActiveEvents(placeId), noiseDistribution, distance, favorited, false,
-                place.getInformationUpdatedAt());
+                place.getInformationUpdatedAt(), placeCardMetadataService.representativePhotoUrl(placeId),
+                placeCardMetadataService.favoriteCount(placeId));
     }
 
     private java.util.List<PlaceEventResponse> getActiveEvents(Long placeId) {

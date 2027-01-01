@@ -8,6 +8,7 @@ import com.teamnative.moss.domain.favorite.entity.Favorite;
 import com.teamnative.moss.domain.favorite.repository.FavoriteRepository;
 import com.teamnative.moss.domain.search.entity.Place;
 import com.teamnative.moss.domain.search.repository.PlaceRepository;
+import com.teamnative.moss.domain.place.service.PlaceCardMetadataService;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -24,12 +25,14 @@ public class FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final PlaceRepository placeRepository;
     private final UserRepository userRepository;
+    private final PlaceCardMetadataService placeCardMetadataService;
 
     public FavoriteService(FavoriteRepository favoriteRepository, PlaceRepository placeRepository,
-                           UserRepository userRepository) {
+                           UserRepository userRepository, PlaceCardMetadataService placeCardMetadataService) {
         this.favoriteRepository = favoriteRepository;
         this.placeRepository = placeRepository;
         this.userRepository = userRepository;
+        this.placeCardMetadataService = placeCardMetadataService;
     }
 
     @Transactional(readOnly = true)
@@ -115,7 +118,9 @@ public class FavoriteService {
         int distance = (int) Math.round(distanceMeters(latitude, longitude, place.getLatitude(), place.getLongitude()));
         return new FavoriteListResponse.Place(place.getId().toString(), place.getName(), place.getAddress(),
                 place.getPlaceType().name(), place.getLatitude(), place.getLongitude(), place.getHourlyPrice(),
-                place.getNoiseLevel().name(), !place.isPubliclyVisible(), distance);
+                place.getNoiseLevel().name(), !place.isPubliclyVisible(), distance,
+                placeCardMetadataService.representativePhotoUrl(place.getId()),
+                placeCardMetadataService.favoriteCount(place.getId()));
     }
 
     private static double distanceMeters(double latitude1, double longitude1, double latitude2, double longitude2) {
