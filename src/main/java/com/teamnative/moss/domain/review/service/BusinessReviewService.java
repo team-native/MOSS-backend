@@ -1,6 +1,7 @@
 package com.teamnative.moss.domain.review.service;
 
 import com.teamnative.moss.domain.auth.entity.UserAccount;
+import com.teamnative.moss.domain.auth.service.ProfilePhotoService;
 import com.teamnative.moss.domain.place.service.BusinessPlaceAccessService;
 import com.teamnative.moss.domain.review.dto.BusinessReplyRequest;
 import com.teamnative.moss.domain.review.dto.BusinessReviewFilter;
@@ -20,11 +21,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class BusinessReviewService {
     private final BusinessPlaceAccessService businessPlaceAccessService;
     private final PlaceReviewRepository reviewRepository;
+    private final ProfilePhotoService profilePhotoService;
 
     public BusinessReviewService(BusinessPlaceAccessService businessPlaceAccessService,
-                                 PlaceReviewRepository reviewRepository) {
+                                 PlaceReviewRepository reviewRepository, ProfilePhotoService profilePhotoService) {
         this.businessPlaceAccessService = businessPlaceAccessService;
         this.reviewRepository = reviewRepository;
+        this.profilePhotoService = profilePhotoService;
     }
 
     @Transactional(readOnly = true)
@@ -41,7 +44,8 @@ public class BusinessReviewService {
                     placeId, pageRequest);
         };
         return new BusinessReviewListResponse(placeId.toString(),
-                result.getContent().stream().map(BusinessReviewListResponse.Review::from).toList(),
+                result.getContent().stream().map(review -> BusinessReviewListResponse.Review.from(review,
+                        profilePhotoService.getPhotoUrl(review.getAuthor().getId()))).toList(),
                 page, size, result.hasNext());
     }
 
@@ -58,7 +62,7 @@ public class BusinessReviewService {
         }
         LocalDateTime now = LocalDateTime.now();
         review.addBusinessReply(business, request.content().trim(), now);
-        return BusinessReviewListResponse.Review.from(review).reply();
+        return toReviewResponse(review).reply();
     }
 
     @Transactional
@@ -70,7 +74,12 @@ public class BusinessReviewService {
         requireReplyOwner(review, business);
         ensureReplyEditable(review);
         review.updateBusinessReply(request.content().trim(), LocalDateTime.now());
-        return BusinessReviewListResponse.Review.from(review).reply();
+        return toReviewResponse(review).reply();
+    }
+
+    private BusinessReviewListResponse.Review toReviewResponse(PlaceReview review) {
+        return BusinessReviewListResponse.Review.from(review,
+                profilePhotoService.getPhotoUrl(review.getAuthor().getId()));
     }
 
     @Transactional

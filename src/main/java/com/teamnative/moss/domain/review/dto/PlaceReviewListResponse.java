@@ -23,6 +23,8 @@ public record PlaceReviewListResponse(
 
     public record Review(
             String id,
+            String authorNickname,
+            String authorProfileImageUrl,
             BigDecimal rating,
             String noiseLevel,
             String content,

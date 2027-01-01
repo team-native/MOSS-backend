@@ -32,19 +32,19 @@ public interface PlaceReviewRepository extends JpaRepository<PlaceReview, Long> 
             + "group by review.noiseLevel")
     List<Object[]> countNoiseLevels(@Param("placeId") Long placeId);
 
-    @EntityGraph(attributePaths = {"place", "businessReplyAuthor"})
+    @EntityGraph(attributePaths = {"place", "businessReplyAuthor", "author"})
     Page<PlaceReview> findByPlace_IdAndDeletedAtIsNullAndModeratedAtIsNullOrderByCreatedAtDesc(
             Long placeId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"place", "businessReplyAuthor"})
+    @EntityGraph(attributePaths = {"place", "businessReplyAuthor", "author"})
     Page<PlaceReview> findByPlace_IdAndDeletedAtIsNullAndModeratedAtIsNullAndBusinessReplyIsNullOrderByCreatedAtDesc(
             Long placeId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"place", "businessReplyAuthor"})
+    @EntityGraph(attributePaths = {"place", "businessReplyAuthor", "author"})
     Page<PlaceReview> findByPlace_IdAndDeletedAtIsNullAndModeratedAtIsNullAndBusinessReplyIsNotNullOrderByCreatedAtDesc(
             Long placeId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"place", "photoUrls"})
+    @EntityGraph(attributePaths = {"place", "photoUrls", "author"})
     List<PlaceReview> findByAuthor_IdAndDeletedAtIsNullOrderByCreatedAtDesc(Long authorId);
 
     Optional<PlaceReview> findByAuthor_IdAndPlace_Id(Long authorId, Long placeId);
@@ -69,7 +69,7 @@ public interface PlaceReviewRepository extends JpaRepository<PlaceReview, Long> 
 
     List<PlaceReview> findByDeletedAtIsNotNullAndRestoreUntilLessThanEqual(LocalDateTime cutoff);
 
-    @EntityGraph(attributePaths = "photoUrls")
+    @EntityGraph(attributePaths = {"photoUrls", "author", "place"})
     List<PlaceReview> findAllByAuthor_Id(Long authorId);
 
     List<PlaceReview> findAllByBusinessReplyAuthor_Id(Long authorId);

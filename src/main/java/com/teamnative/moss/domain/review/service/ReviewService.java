@@ -3,6 +3,7 @@ package com.teamnative.moss.domain.review.service;
 import com.teamnative.moss.domain.auth.entity.Role;
 import com.teamnative.moss.domain.auth.entity.UserAccount;
 import com.teamnative.moss.domain.auth.repository.UserRepository;
+import com.teamnative.moss.domain.auth.service.ProfilePhotoService;
 import com.teamnative.moss.domain.review.dto.ReviewRequest;
 import com.teamnative.moss.domain.review.dto.ReviewResponse;
 import com.teamnative.moss.domain.review.dto.PlaceReviewListResponse;
@@ -30,19 +31,21 @@ public class ReviewService {
     private final UserRepository userRepository;
     private final PlaceRepository placeRepository;
     private final PlaceReviewRepository reviewRepository;
+    private final ProfilePhotoService profilePhotoService;
 
     public ReviewService(UserRepository userRepository, PlaceRepository placeRepository,
-                         PlaceReviewRepository reviewRepository) {
+                         PlaceReviewRepository reviewRepository, ProfilePhotoService profilePhotoService) {
         this.userRepository = userRepository;
         this.placeRepository = placeRepository;
         this.reviewRepository = reviewRepository;
+        this.profilePhotoService = profilePhotoService;
     }
 
     @Transactional(readOnly = true)
     public List<ReviewResponse> getMyReviews(String email) {
         UserAccount user = findStudent(email);
         return reviewRepository.findByAuthor_IdAndDeletedAtIsNullOrderByCreatedAtDesc(user.getId())
-                .stream().map(ReviewResponse::from).toList();
+                .stream().map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +64,9 @@ public class ReviewService {
                 counts.getOrDefault(PlaceSearchFilter.NoiseLevel.NORMAL, 0L),
                 counts.getOrDefault(PlaceSearchFilter.NoiseLevel.TALK, 0L));
         List<PlaceReviewListResponse.Review> reviews = result.getContent().stream()
-                .map(review -> new PlaceReviewListResponse.Review(review.getId().toString(), review.getRating(),
+                .map(review -> new PlaceReviewListResponse.Review(review.getId().toString(),
+                        review.getAuthor().getNickname(), profilePhotoService.getPhotoUrl(review.getAuthor().getId()),
+                        review.getRating(),
                         review.getNoiseLevel().name(), review.getContent(), review.getPhotoUrls(), review.getFacilities(), review.getCreatedAt(),
                         review.getBusinessReply() == null ? null : new PlaceReviewListResponse.BusinessReply(
                                 review.getBusinessReply(),
@@ -97,7 +102,7 @@ public class ReviewService {
 
         PlaceReview review = new PlaceReview(user, place, rating, request.noiseLevel(),
                 normalizeContent(request.content()), normalizePhotos(request.photoUrls()), normalizeFacilities(request.facilities()), now);
-        return ReviewResponse.from(reviewRepository.save(review));
+        return toResponse(reviewRepository.save(review));
     }
 
     @Transactional
@@ -120,7 +125,7 @@ public class ReviewService {
         BigDecimal rating = validateAndNormalize(request);
         review.update(rating, request.noiseLevel(), normalizeContent(request.content()),
                 normalizePhotos(request.photoUrls()), normalizeFacilities(request.facilities()), now);
-        return ReviewResponse.from(review);
+        return toResponse(review);
     }
 
     @Transactional
@@ -132,7 +137,7 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 삭제된 리뷰입니다.");
         }
         review.softDelete(LocalDateTime.now());
-        return ReviewResponse.from(review);
+        return toResponse(review);
     }
 
     @Transactional
@@ -144,7 +149,11 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.GONE, "리뷰 복구 가능 기간인 7일이 지났습니다.");
         }
         review.restore(LocalDateTime.now());
-        return ReviewResponse.from(review);
+        return toResponse(review);
+    }
+
+    private ReviewResponse toResponse(PlaceReview review) {
+        return ReviewResponse.from(review, profilePhotoService.getPhotoUrl(review.getAuthor().getId()));
     }
 
     @Scheduled(cron = "0 30 3 * * *")

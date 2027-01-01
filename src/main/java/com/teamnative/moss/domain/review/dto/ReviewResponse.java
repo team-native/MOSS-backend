@@ -10,6 +10,8 @@ public record ReviewResponse(
         String id,
         String placeId,
         String placeName,
+        String authorNickname,
+        String authorProfileImageUrl,
         BigDecimal rating,
         String noiseLevel,
         String content,
@@ -25,9 +27,10 @@ public record ReviewResponse(
         facilities = List.copyOf(facilities);
     }
 
-    public static ReviewResponse from(PlaceReview review) {
+    public static ReviewResponse from(PlaceReview review, String authorProfileImageUrl) {
         return new ReviewResponse(review.getId().toString(), review.getPlace().getId().toString(),
-                review.getPlace().getName(), review.getRating(), review.getNoiseLevel().name(), review.getContent(),
+                review.getPlace().getName(), review.getAuthor().getNickname(), authorProfileImageUrl,
+                review.getRating(), review.getNoiseLevel().name(), review.getContent(),
                 review.getPhotoUrls(), review.getFacilities(), review.getCreatedAt(), review.getUpdatedAt(), review.getDeletedAt(),
                 review.getRestoreUntil());
     }
