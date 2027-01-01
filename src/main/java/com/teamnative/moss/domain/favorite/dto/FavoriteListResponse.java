@@ -17,6 +17,8 @@ public record FavoriteListResponse(List<Place> places) {
             int hourlyPrice,
             String noiseLevel,
             boolean currentlyPrivate,
-            int distanceMeters
+            int distanceMeters,
+            String representativePhotoUrl,
+            long favoriteCount
     ) {}
 }

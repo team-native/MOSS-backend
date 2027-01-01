@@ -39,7 +39,9 @@ public record PlaceDetailResponse(
         Integer distanceMeters,
         boolean favorited,
         boolean currentlyPrivate,
-        LocalDateTime informationUpdatedAt
+        LocalDateTime informationUpdatedAt,
+        String representativePhotoUrl,
+        long favoriteCount
 ) {
     public PlaceDetailResponse {
         preferredAgeGroups = Set.copyOf(preferredAgeGroups);

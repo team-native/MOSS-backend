@@ -4,6 +4,7 @@ import com.teamnative.moss.domain.main.dto.NearbyPlaceResponse;
 import com.teamnative.moss.domain.search.entity.Place;
 import com.teamnative.moss.domain.search.entity.PlaceType;
 import com.teamnative.moss.domain.search.repository.PlaceRepository;
+import com.teamnative.moss.domain.place.service.PlaceCardMetadataService;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -15,9 +16,11 @@ public class MainService {
     private static final List<PlaceType> DISPLAYED_TYPES = List.of(PlaceType.STUDY_CAFE, PlaceType.CAFE);
 
     private final PlaceRepository placeRepository;
+    private final PlaceCardMetadataService placeCardMetadataService;
 
-    public MainService(PlaceRepository placeRepository) {
+    public MainService(PlaceRepository placeRepository, PlaceCardMetadataService placeCardMetadataService) {
         this.placeRepository = placeRepository;
+        this.placeCardMetadataService = placeCardMetadataService;
     }
 
     @Transactional(readOnly = true)
@@ -64,7 +67,9 @@ public class MainService {
                 place.getLatitude(), place.getLongitude()));
         return new NearbyPlaceResponse.Place(
                 place.getId().toString(), place.getName(), place.getAddress(), place.getPlaceType().name(),
-                place.getLatitude(), place.getLongitude(), place.getHourlyPrice(), place.getNoiseLevel().name(), distance);
+                place.getLatitude(), place.getLongitude(), place.getHourlyPrice(), place.getNoiseLevel().name(), distance,
+                placeCardMetadataService.representativePhotoUrl(place.getId()),
+                placeCardMetadataService.favoriteCount(place.getId()));
     }
 
     private static double distanceMeters(double latitude1, double longitude1, double latitude2, double longitude2) {

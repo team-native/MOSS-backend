@@ -16,6 +16,8 @@ public record NearbyPlaceResponse(double latitude, double longitude, int radiusM
             double longitude,
             int hourlyPrice,
             String noiseLevel,
-            int distanceMeters
+            int distanceMeters,
+            String representativePhotoUrl,
+            long favoriteCount
     ) {}
 }

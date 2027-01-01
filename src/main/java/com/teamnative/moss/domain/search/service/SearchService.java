@@ -4,6 +4,7 @@ import com.teamnative.moss.domain.search.dto.PlaceSearchResponse;
 import com.teamnative.moss.domain.search.dto.PlaceSearchFilter;
 import com.teamnative.moss.domain.search.entity.Place;
 import com.teamnative.moss.domain.search.repository.PlaceRepository;
+import com.teamnative.moss.domain.place.service.PlaceCardMetadataService;
 import com.teamnative.moss.global.exception.DomainException;
 import java.util.Comparator;
 import java.util.List;
@@ -19,10 +20,13 @@ public class SearchService {
     private static final double EARTH_RADIUS_METERS = 6_371_000;
     private final PlaceRepository placeRepository;
     private final RecentSearchService recentSearchService;
+    private final PlaceCardMetadataService placeCardMetadataService;
 
-    public SearchService(PlaceRepository placeRepository, RecentSearchService recentSearchService) {
+    public SearchService(PlaceRepository placeRepository, RecentSearchService recentSearchService,
+                         PlaceCardMetadataService placeCardMetadataService) {
         this.placeRepository = placeRepository;
         this.recentSearchService = recentSearchService;
+        this.placeCardMetadataService = placeCardMetadataService;
     }
 
     public List<com.teamnative.moss.domain.search.dto.RecentSearchResponse> getRecentSearches(String email) {
@@ -102,7 +106,9 @@ public class SearchService {
                 filter.latitude(), filter.longitude()));
         return new PlaceSearchResponse.Place(place.getId().toString(), place.getName(), place.getAddress(),
                 place.getLatitude(), place.getLongitude(), place.getHourlyPrice(), place.getNoiseLevel().name(),
-                place.getAgeRestriction().name(), place.isCallAllowed(), place.isLaptopAllowed(), distance);
+                place.getAgeRestriction().name(), place.isCallAllowed(), place.isLaptopAllowed(), distance,
+                placeCardMetadataService.representativePhotoUrl(place.getId()),
+                placeCardMetadataService.favoriteCount(place.getId()));
     }
 
     private static double distanceMeters(double latitude1, double longitude1, double latitude2, double longitude2) {

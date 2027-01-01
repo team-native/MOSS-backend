@@ -21,6 +21,8 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
     boolean existsByUser_IdAndPlace_IdAndRemovedAtIsNull(Long userId, Long placeId);
 
+    long countByPlace_IdAndRemovedAtIsNull(Long placeId);
+
     @EntityGraph(attributePaths = "place")
     List<Favorite> findByUser_IdAndRemovedAtIsNull(Long userId);
 

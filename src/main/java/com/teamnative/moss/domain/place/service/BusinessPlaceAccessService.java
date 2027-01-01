@@ -18,13 +18,16 @@ public class BusinessPlaceAccessService {
     private final UserRepository userRepository;
     private final BusinessVerificationRepository verificationRepository;
     private final PlaceRepository placeRepository;
+    private final PlaceCardMetadataService placeCardMetadataService;
 
     public BusinessPlaceAccessService(UserRepository userRepository,
                                       BusinessVerificationRepository verificationRepository,
-                                      PlaceRepository placeRepository) {
+                                      PlaceRepository placeRepository,
+                                      PlaceCardMetadataService placeCardMetadataService) {
         this.userRepository = userRepository;
         this.verificationRepository = verificationRepository;
         this.placeRepository = placeRepository;
+        this.placeCardMetadataService = placeCardMetadataService;
     }
 
     public Place requireOwnedPlace(String email, Long placeId) {
@@ -43,7 +46,8 @@ public class BusinessPlaceAccessService {
         if (!approved) {
             return new MyBusinessPlacesResponse(List.of());
         }
-        return MyBusinessPlacesResponse.from(placeRepository.findByOwner_IdOrderByIdAsc(business.getId()));
+        return MyBusinessPlacesResponse.from(placeRepository.findByOwner_IdOrderByIdAsc(business.getId()),
+                placeCardMetadataService);
     }
 
     public Place requireOwnedPlace(String email, Place place) {

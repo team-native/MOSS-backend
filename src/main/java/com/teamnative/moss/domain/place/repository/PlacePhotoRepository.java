@@ -18,6 +18,9 @@ public interface PlacePhotoRepository extends JpaRepository<PlacePhoto, Long> {
 
     Optional<PlacePhoto> findByPlace_IdAndRepresentativeTrue(Long placeId);
 
+    @Query("select photo.id from PlacePhoto photo where photo.place.id = :placeId and photo.representative = true")
+    Optional<Long> findRepresentativePhotoId(@Param("placeId") Long placeId);
+
     Optional<PlacePhoto> findByIdAndPlace_Id(Long photoId, Long placeId);
 
     long countByPlace_IdAndRepresentativeFalse(Long placeId);
